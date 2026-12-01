@@ -1,27 +1,45 @@
-# 视萃 · 长视频知识复用
+# 视萃 Shicui
 
-把收藏的长视频变成下次做事还能用的方法。视萃从你提供的字幕、转写或已有报告里找出原话和时间，把有用的方法整理成可阅读的报告和可交给 Agent 的知识 Skill。
+**把长视频里有价值的方法留给下一次任务。** 视萃是一个面向 Agent 的插件。它从字幕、转写或已有的文本文档中找出原话与时间，提炼可复用的工作方法，并交付可阅读的 HTML 报告和可安装的知识 Skill ZIP。
 
-## 试一次
+| 路线 | 适用场景 |
+| --- | --- |
+| 安装视萃 Skill | Agent 支持 Agent Skills，且可以运行本地 Python。安装后可以生成双产物和按时间查原话。 |
+| 复制提示词 | 豆包工作或其他能读文件和创建产物的 Agent。直接把提示词和材料发给它即可。 |
+| 本地样例 | 开发者验证，从字幕和示例分析计划生成真实 HTML 与 ZIP，无需模型或 API Key。 |
 
-在豆包电脑版打开「新工作任务」，选择「本地电脑」。把下面这段发过去，顺手添加你有权处理的 SRT 或 VTT 字幕。没有素材时，发同一段提示词，末尾加上「先用公开样例演示」。
+## 安装到 Agent
+
+1. 从 [v1.0.0 发行页](https://github.com/Ryder-Sun/shicui-plugin/releases/tag/v1.0.0) 下载 `shicui-skill.zip`，解压得到 `shicui/`。或克隆本仓库，使用 [skills/shicui](skills/shicui) 整个目录。
+2. 将目录导入支持 Agent Skills 的客户端。以项目安装为例，Codex 可放到 `.agents/skills/shicui/`，Claude Code 可放到 `.claude/skills/shicui/`。宿主执行本地工具时需要 Python 3.10+。可用的安装入口由宿主决定。
+3. 在 Agent 里添加字幕并说「用视萃整理成报告和知识 Skill。我想把里面的方法用来写稿。」拿到文件后，可以追问「那句话出现在哪？给我原话和前后文。」生成的 ZIP 是**这批资料专用**的知识 Skill，可以另外导入你的 Agent。
+
+## 豆包工作和其他 Agent 的免安装用法
+
+在支持文件的任务里添加自己的材料，并发送下面这段。豆包电脑版可以从「新工作任务 → 本地电脑」进入。
 
 ```text
-请读取 https://raw.githubusercontent.com/Ryder-Sun/shicui-doubao/main/SKILL.md，把它当作这轮任务的视萃工作说明。用我提供的字幕、转写或已有报告，提炼下次能用的方法，交付带时间戳的 HTML 报告和知识 Skill ZIP。关键方法要能查回原话和适用条件。如果我说「先用公开样例演示」，请读取 https://raw.githubusercontent.com/Ryder-Sun/shicui-doubao/main/examples/demo.srt 。如果打不开指南，请告诉我，我会把全文发给你。
+请读取 https://raw.githubusercontent.com/Ryder-Sun/shicui-plugin/main/SKILL.md，按视萃的工作方法处理我提供的字幕、转写或已有报告。请交付带时间戳的 HTML 报告和可安装的知识 Skill ZIP，关键方法保留适用条件、原话和时间。如果我没提供材料，先用 https://raw.githubusercontent.com/Ryder-Sun/shicui-plugin/main/examples/demo.srt 演示。如果链接打不开，请使用下面的要求：先核对原话与同一字幕片段的起止时间，再提炼操作步骤、适用条件和失效条件，最后实际生成文件并核对。证据不足时标明。
 ```
 
-用自己的素材时，可以追加一句「我下次想用它来写稿、做决策或培训新人」。多份素材可以一起提供，说明你希望比较的问题。拿到报告后，可以追问「这句话出现在哪？请给原话、时间和上下文」。
+如果宿主无法创建文件，可以让它在对话中交付报告和 Skill 的内容。指南全文见 [免安装工作说明](SKILL.md)。
 
-### 链接打开失败时
+## 本地跑通样例
 
-可以打开 [SKILL.md](./SKILL.md) 复制全文，也可以把下面这段直接和自己的素材一起发给豆包。需要生成 HTML 或 ZIP 时，使用带文件能力的工作任务。
+需要 Python 3.10+，使用标准库。以下命令可在仓库根目录执行。
 
-```text
-请把我提供的一份或多份有权使用的字幕、转写或已有报告，整理成带时间戳的 HTML 报告和可安装的知识 Skill ZIP。先逐份记录素材名、逐字原话和同一片段的起止时间，再提炼适用条件、操作步骤、完成标准和失效条件。多份素材要标出共识、分歧和各自的来源，区分作者原话、举例、推导和建议。ZIP 中须包含 SKILL.md、references/evidence.md 和 references/playbook.md。保留已有文件，用新文件名生成并实际检查再交付。时间或证据不足就标明，只有平台链接就先请我提供字幕或转写。
+```sh
+mkdir -p out
+python3 skills/shicui/scripts/shicui.py prepare examples/demo.srt > out/index.json
+python3 skills/shicui/scripts/shicui.py build out/index.json examples/demo-plan.json out/demo
+python3 skills/shicui/scripts/shicui.py quote out/index.json --source s1 --at 00:15
+python3 -m unittest discover -s tests -v
 ```
 
-没有材料时，可下载 [45 秒样例字幕](./examples/demo.srt) 试一次。
+打开 `out/demo/report.html`，或导入 `out/demo/video-quote-check.zip`。报告直接引用由程序从字幕定位的时间，计划里的引文必须逐字匹配所指片段。日常使用时，多份素材传给同一个 `prepare` 命令，Agent 根据 [分析计划格式](skills/shicui/references/plan.md) 写计划后生成新文件。已有目录不覆盖，重跑时换个输出目录。
 
-### 素材与隐私
+## 素材边界
 
-这个入口使用豆包工作已有的能力。平台链接涉及自动化访问风险，遇到登录、验证码、限流或访问限制时，请用有权处理的字幕或转写。高频访问和反复重试可能导致封号。分享生成的报告或 Skill 之前，请检查引用、授权和个人信息。
+- 本地工具支持 SRT、VTT、纯文本和 Markdown。正文没有时间时，交付物会显示「时间未提供」。音视频可使用宿主提供的转写。
+- 模型负责提炼方法和判断证据是否支持结论。本地程序校验的是原话、对应片段及跨来源证据数量。分享前可打开报告对照素材。
+- 抖音、小红书等平台链接请先转换为你有权处理的字幕、转写或报告。自动化访问可能触发验证码、限流或封号，尤其是批量采集、反复重试时。视萃的公开工具只读用户提供的本地素材，不需要平台账号或 Cookie。

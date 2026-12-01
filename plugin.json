@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "shicui",
+  "version": "1.0.0",
+  "description": "把长视频资料变成带原话证据的报告和可安装的知识 Skill。"
+}
